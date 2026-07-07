@@ -1,0 +1,7 @@
+RailCall Studio already running → http://127.0.0.1:8799
+╭─ RAILCALL · studio ──────────────────────────────────────────────────────────╮
+│ Starting RailCall Studio …                                                   │
+│   http://127.0.0.1:8799/v2                                                   │
+│   loopback only · your data stays on this machine                            │
+│   Ctrl+C here to stop the Studio.                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯

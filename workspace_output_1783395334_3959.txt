@@ -1,0 +1,4 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   257  100   196  100    61   109k  34997 --:--:-- --:--:-- --:--:--  250k
+{"ok": true, "ingested": true, "slot": "stripe_payment_slot", "bytes": 61, "note": "logged as an unverified inbound event (live in Monitor); a governed workflow parses it next \u2014 no code ran"}

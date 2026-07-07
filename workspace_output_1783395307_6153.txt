@@ -1,0 +1,1 @@
+365:        lines.append(c(f"✗ BLOCKED: {result.get('error')} {result.get('violations') or ''}", "red"))

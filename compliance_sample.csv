@@ -1,0 +1,9 @@
+invoice_id,customer_name,email,amount,status,due_date,region
+INV-001,Meridian Corp,billing@meridian.com,15000.00,overdue,2025-04-01,EU
+INV-002,Atlas Industries,pay@atlas.io,3200.00,paid,2025-06-15,US
+INV-003,Pinnacle Ltd,finance@pinnacle.co.uk,8750.00,overdue,2025-03-20,EU
+INV-004,Summit Group,ar@summitgroup.com,450.00,pending,2025-06-28,US
+INV-005,Vertex Systems,ap@vertexsys.de,22000.00,overdue,2025-02-15,EU
+INV-006,Catalyst Inc,billing@catalyst.ca,1800.00,paid,2025-06-01,CA
+INV-007,Nexus Partners,finance@nexus.uk,9500.00,pending,2025-06-25,EU
+INV-008,Orion Dynamics,pay@oriondyn.com,41000.00,overdue,2025-01-10,US

@@ -1,0 +1,10 @@
+╭─ RAILCALL · local audit ─────────────────────────────────────────────────────╮
+│ file   invoices.csv   7 rows x 5 cols                                        │
+│                                                                              │
+│ ⚠ PII: "email" contains email addresses                                      │
+│                                                                              │
+│ 0 import-breakers · 1 PII columns                                            │
+│ airlock ✓   0 external sockets · the file never left this machine            │
+│ receipt   /root/.railcall/railcall_audit_receipt.json  · ed25519-signed      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                   [ ✓ Success ]

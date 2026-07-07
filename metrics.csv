@@ -1,0 +1,7 @@
+metric_id,component,load_value,status
+m1,cpu,85.3,normal
+m2,memory,72.1,normal
+m3,disk,95.8,critical
+m4,network,45.2,normal
+m5,cpu,110.5,warning
+m6,memory,68.3,normal

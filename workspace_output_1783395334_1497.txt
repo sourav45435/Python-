@@ -1,0 +1,4 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   121  100    63  100    58  47404  43641 --:--:-- --:--:-- --:--:--  118k
+{"ok": false, "error": "missing Origin/Referer (CSRF blocked)"}

@@ -1,0 +1,28 @@
+access_logs.csv
+ar_pipeline.csv
+customers.csv
+lead_history.csv
+==> /root/.railcall/station/fixtures/access_logs.csv <==
+timestamp,ip_address,endpoint,threat_level
+2026-06-17T14:01Z,192.168.1.5,/api/health,low
+2026-06-17T14:05Z,45.33.12.9,/v1/webhooks/stripe,high
+2026-06-17T14:10Z,10.0.0.8,/api/users,low
+2026-06-17T14:15Z,185.199.108.153,/admin/db_dump,critical
+
+==> /root/.railcall/station/fixtures/ar_pipeline.csv <==
+stage,client,job,crew,invoice_total,balance,last_action
+Commerical Calling List,Boca Greens Country Club,#11864,Bryan,25000.0,25000.0,
+Commerical Calling List,The Boynton Beach Commerce Center POA,#14224,Jose/Dennis/Cristobal,24175.0,24175.0,FOLLOWED UP WITH DEBBIE AND RESENT INVOICE SP 6/19
+Commerical Calling List,Woodlake HOA,#13504,Cristobal,18810.0,18810.0,CITATION SITUATION PENDING PAYMENT - KB HAS BEEN IN CONTACT WITH THEM SP 6/17
+Commerical Calling List,"The Preserve at Boca Raton HOA, Inc.",#14302,Cristobal,14070.0,14070.0,SENT EMAIL REQUESTING UPDATE ON PAYMENT AND CALLED TWICE SP 6/19
+
+==> /root/.railcall/station/fixtures/customers.csv <==
+company,owner,mrr,region
+Acme,Pat,1200,West
+Beta,Sam,800,East
+==> /root/.railcall/station/fixtures/lead_history.csv <==
+lead_id,email,timestamp,event,current_stage
+L-8821,corp_buyer@acme.com,2026-06-15T10:00Z,form_submit,Inbound
+L-8821,corp_buyer@acme.com,2026-06-15T14:30Z,outbound_call,Contacted
+L-8821,corp_buyer@acme.com,2026-06-16T09:00Z,demo_booked,Demo
+L-8821,corp_buyer@acme.com,2026-06-16T11:00Z,proposal_sent,Nurture

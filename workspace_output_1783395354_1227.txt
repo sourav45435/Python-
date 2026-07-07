@@ -1,0 +1,101 @@
+        pass
+    return pids
+
+
+def lsof_socket_audit():
+    """Audit open TCP/UDP sockets for THIS pid AND every child pid, classifying each as
+    loopback (127.0.0.1 / ::1 / localhost) or external. Measured, never fabricated — if
+    this daemon is honest, external_sockets_open == 0. Covering children means a spawned
+    subprocess can't open an unmeasured socket behind the daemon's back."""
+    pids = [os.getpid()] + get_child_pids(os.getpid())
+    external, loopback = 0, 0
+    ext_sample, loop_sample = [], []
+    ran_lsof = False
+    for pid in pids:
+        try:
+            # -a ANDs the selectors: sockets that belong to THIS pid AND are TCP/UDP.
+            # Without -a, lsof ORs them and returns every socket on the whole machine.
+            out = subprocess.run(
+                [LSOF, "-nP", "-a", "-p", str(pid), "-iTCP", "-iUDP"],
+                capture_output=True, text=True, timeout=8,
+            ).stdout
+            ran_lsof = True
+        except FileNotFoundError:
+            return {"lsof_available": False, "error": "lsof_not_found", "external_sockets_open": None}
+        except Exception as e:  # noqa: BLE001
+            return {"lsof_available": False, "error": str(e), "external_sockets_open": None}
+        for line in out.splitlines():
+            if line.startswith("COMMAND") or not line.strip():
+                continue
+            parts = line.split()
+            # lsof NAME (address) column; TCP lines end with a separate "(STATE)" field,
+            # so the address is the field before it (e.g. 127.0.0.1:54321->127.0.0.1:11434).
+            if len(parts) >= 2 and parts[-1].startswith("(") and parts[-1].endswith(")"):
+                endpoint = parts[-2]
+            else:
+                endpoint = parts[-1] if parts else line
+            is_loopback = ("127.0.0.1" in line) or ("[::1]" in line) or ("localhost" in line)
+            if is_loopback:
+                loopback += 1
+                loop_sample.append(f"[pid {pid}] {endpoint}")
+            else:
+                external += 1
+                ext_sample.append(f"[pid {pid}] {endpoint}")
+    return {
+        "lsof_available": ran_lsof,
+        "method": f"{LSOF} -nP -a -p <pid> -iTCP -iUDP over pid+children ({PGREP} -P tree) — absolute paths, PATH-hijack-resistant",
+        "audited_pids": pids,
+        "external_sockets_open": external,
+        "loopback_sockets_open": loopback,
+        "external_endpoints_sample": ext_sample[:8],
+        "loopback_sockets_sample": loop_sample[:10],
+    }
+
+
+def compile_csv(csv_data, contract, strict):
+    lines = [ln for ln in csv_data.split("\n") if ln.strip()]
+    if len(lines) <= 1:
+        return {"ok": False, "error": "csv_empty_or_headers_only", "records": [], "violations": []}
+    headers = [h.strip() for h in lines[0].split(",")]
+    required = contract.get("required_headers", [])
+    missing = [h for h in required if h not in headers]
+    if missing:
+        return {"ok": False, "error": "missing_required_headers", "missing": missing,
+                "records": [], "violations": []}
+
+    max_load = float(contract.get("max_load_threshold", 1e9))
+    records, violations = [], []
+    for ln in lines[1:]:
+        cols = [c.strip() for c in ln.split(",")]
+        if len(cols) != len(headers):
+            continue
+        row = dict(zip(headers, cols))
+        try:
+            load = float(row.get("load_value", 0) or 0)
+        except ValueError:
+            load = 0.0
+        if load > max_load:
+            violations.append(row.get("component", "?"))
+        records.append(row)
+
+    if violations and strict:
+        return {"ok": False, "error": "strict_threshold_violation",
+                "violations": violations, "records": []}
+    return {"ok": True, "records": records, "violations": violations}
+
+
+def _ensure_signing_seed():
+    """Return the 32-byte Ed25519 seed (hex) from the local 0600 vault, generating + persisting one on
+    first use. An Ed25519 seed is just 32 random bytes (os.urandom — stdlib, no dependency). Returns None,
+    so the caller writes an honestly UNSIGNED receipt, whenever the vault layer or the `cryptography`-backed
+    signer is unavailable. Never crashes, never fabricates a signature. Existing vault keys are preserved."""
+    if vault_io is None or receipt_signer is None:
+        return None
+    vault_path = os.path.join(ROOT, "keys.local.json")
+    try:
+        current = vault_io.load(vault_path, default={}) or {}
+    except Exception:
+        return None
+    seed_hex = current.get("_railcall_signing_seed")
+    if seed_hex:
+        return seed_hex

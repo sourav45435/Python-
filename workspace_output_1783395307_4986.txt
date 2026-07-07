@@ -1,0 +1,3 @@
+52:    "required_headers": ["metric_id", "component", "load_value", "status"],
+159:    required = contract.get("required_headers", [])
+162:        return {"ok": False, "error": "missing_required_headers", "missing": missing,

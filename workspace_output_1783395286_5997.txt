@@ -1,0 +1,10 @@
+  Metering run…
+╭─ RAILCALL · local compile ───────────────────────────────────────────────────╮
+│ source   /workspace/invoices.csv                                             │
+│                                                                              │
+│ ✗ BLOCKED: missing_required_headers                                          │
+│                                                                              │
+│ airlock ✓   0 external sockets · lsof pids [1314]                            │
+│ receipt   /root/.railcall/companion_assembly_receipt.json                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                              [ ✗ Failed │ Runs Remaining: 100 ]

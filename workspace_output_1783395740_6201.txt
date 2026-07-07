@@ -1,0 +1,8 @@
+723 /workspace/railcall_submission.txt
+---
+-rw-r--r-- 1 root root   300 Jul  7 03:42 /workspace/compliance_metrics.csv
+-rw-r--r-- 1 root root   631 Jul  7 03:42 /workspace/compliance_sample.csv
+-rw-r--r-- 1 root root 36505 Jul  7 03:41 /workspace/railcall_contest_submission.py
+-rw-r--r-- 1 root root 29734 Jul  7 03:42 /workspace/railcall_submission.txt
+-rw-r--r-- 1 root root  1129 Jul  7 03:42 /workspace/receipt_audit.json
+-rw-r--r-- 1 root root  1026 Jul  7 03:42 /workspace/receipt_build.json

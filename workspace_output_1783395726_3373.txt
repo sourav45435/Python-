@@ -1,0 +1,66 @@
+Receipts copied to /workspace/
+{
+  "schema": "railcall_audit_receipt.v1",
+  "ran_at": "2026-07-07T03:42:01",
+  "file": {
+    "name": "compliance_sample.csv",
+    "sha256": "sha256:253348b174a0887171916d97e0604c838635763337b2144db9053d005e6229f3",
+    "bytes": 622
+  },
+  "audit": {
+    "rows": 8,
+    "columns": 7,
+    "import_breakers": 0,
+    "pii_columns": 1,
+    "findings": [
+      {
+        "severity": "pii",
+        "detail": "PII: \"email\" contains email addresses"
+      }
+    ]
+  },
+  "network_audit": {
+    "lsof_available": true,
+    "method": "/usr/bin/lsof -nP -a -p <pid> -iTCP -iUDP over pid+children (/usr/bin/pgrep -P tree) \u2014 absolute paths, PATH-hijack-resistant",
+    "audited_pids": [
+      1838
+    ],
+    "external_sockets_open": 0,
+    "loopback_sockets_open": 0,
+    "external_endpoints_sample": [],
+    "loopback_sockets_sample": []
+  },
+  "result": "audited",
+  "signer_alg": "ed25519",
+  "public_key_hex": "cb6241a4f6d7fdb69d67f5044060ccf2a62caa56c3fe724b917184098df962cd",
+  "signature_hex": "139b7e0747d8e5f2b0927e991f842a836abd7ad85efef017f944f79bf7c387d468ea74f884ea5818d7764283ce01c52dbfbbee4302e9d048385a91639f878d00"
+}---
+{
+  "schema": "companion_assembly_receipt.v1",
+  "ran_at": "2026-07-07T03:41:56",
+  "daemon": {
+    "host": "127.0.0.1",
+    "port": 8555,
+    "pid": 1814,
+    "bind": "loopback_only"
+  },
+  "input_sha256": "sha256:0d94a551e20e6de8947a0b04ce95938ddb0edaac996cb94c8a6aeadcc01840a5",
+  "rows_processed": 6,
+  "threshold_violations": [],
+  "governance_mode": "strict",
+  "network_audit": {
+    "lsof_available": true,
+    "method": "/usr/bin/lsof -nP -a -p <pid> -iTCP -iUDP over pid+children (/usr/bin/pgrep -P tree) \u2014 absolute paths, PATH-hijack-resistant",
+    "audited_pids": [
+      1814
+    ],
+    "external_sockets_open": 0,
+    "loopback_sockets_open": 0,
+    "external_endpoints_sample": [],
+    "loopback_sockets_sample": []
+  },
+  "result": "ok",
+  "signer_alg": "ed25519",
+  "public_key_hex": "cb6241a4f6d7fdb69d67f5044060ccf2a62caa56c3fe724b917184098df962cd",
+  "signature_hex": "94e89737034ccf840da07abe026a79b4d036cb041c513fb2b186b7aa1d0a9e9c551fbbfc1df94319ce5f1d78c407819da7dc5bd8c978123f201021028d6ba702"
+}

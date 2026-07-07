@@ -1,0 +1,41 @@
+except Exception:
+    vault_io = None          # absent -> receipts still write via a stdlib atomic fallback (just unsigned)
+try:
+    import receipt_signer    # local: Ed25519 receipt signing (needs the `cryptography` package)
+except Exception:
+    receipt_signer = None    # absent / no crypto -> receipts are honestly UNSIGNED, never faked or fatal
+
+HOST, PORT = "127.0.0.1", 8555
+ROOT = os.path.dirname(os.path.abspath(__file__))
+RECEIPT_PATH = os.path.join(ROOT, "companion_assembly_receipt.json")
+
+DEFAULT_CONTRACT = {
+    "required_headers": ["metric_id", "component", "load_value", "status"],
+    "enforce_strict_types": True,
+    "max_load_threshold": 120.0,
+}
+
+# Local AI brain — Ollama on LOOPBACK ONLY (no cloud). Default model is what's actually
+# pulled on this box; override with RAILCALL_OLLAMA_MODEL / RAILCALL_OLLAMA_URL.
+OLLAMA_URL = os.environ.get("RAILCALL_OLLAMA_URL", "http://localhost:11434/api/generate")
+OLLAMA_MODEL = os.environ.get("RAILCALL_OLLAMA_MODEL", "qwen2.5-coder:1.5b")
+INTERPRET_RECEIPT_PATH = os.path.join(ROOT, "companion_interpret_receipt.json")
+
+
+def _abs_tool(name, candidates):
+    """Resolve a system tool to an ABSOLUTE path so a PATH-hijacked binary can't
+    impersonate our audit tools — a faked `lsof` could return a clean string and
+    fake the airlock result (adversarial Finding 2). Bare-name fallback only if
+    none of the standard locations exist."""
+    for p in candidates:
+        if os.path.exists(p) and os.access(p, os.X_OK):
+            return p
+    return name
+
+
+LSOF = _abs_tool("lsof", ["/usr/sbin/lsof", "/usr/bin/lsof", "/bin/lsof"])
+PGREP = _abs_tool("pgrep", ["/usr/bin/pgrep", "/bin/pgrep", "/usr/sbin/pgrep"])
+
+
+def sha256_hex(s):
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()

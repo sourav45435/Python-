@@ -1,0 +1,29 @@
+{
+  "schema": "companion_assembly_receipt.v1",
+  "ran_at": "2026-07-07T03:34:46",
+  "daemon": {
+    "host": "127.0.0.1",
+    "port": 8555,
+    "pid": 1314,
+    "bind": "loopback_only"
+  },
+  "input_sha256": "sha256:ec7a47168ddebcc1afe6d6ce26ca25959c5fe4296fe8a37d7b76243c555ca597",
+  "rows_processed": 0,
+  "threshold_violations": [],
+  "governance_mode": "strict",
+  "network_audit": {
+    "lsof_available": true,
+    "method": "/usr/bin/lsof -nP -a -p <pid> -iTCP -iUDP over pid+children (/usr/bin/pgrep -P tree) \u2014 absolute paths, PATH-hijack-resistant",
+    "audited_pids": [
+      1314
+    ],
+    "external_sockets_open": 0,
+    "loopback_sockets_open": 0,
+    "external_endpoints_sample": [],
+    "loopback_sockets_sample": []
+  },
+  "result": "blocked",
+  "signer_alg": "ed25519",
+  "public_key_hex": "cb6241a4f6d7fdb69d67f5044060ccf2a62caa56c3fe724b917184098df962cd",
+  "signature_hex": "7f22db828fa7ee6ece2a4fb4b819b824702f32c0868478f24bce082be4b6f7928b9882979c49f655d5595e9b45d059b98987a0b0bfbe8a4b644e957f61eb4708"
+}

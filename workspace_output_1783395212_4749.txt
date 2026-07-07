@@ -1,0 +1,24 @@
+[0;36m================================================================[0m
+[0;36m                 R A I L C A L L   I N S T A L L E R            [0m
+[0;36m================================================================[0m
+[0;34mThis installer writes to:[0m
+[0;34m  · /root/.railcall — the CLI, the 'railcall' launcher, and the Studio bundle (~22MB download)[0m
+[0;34m  · /root/.config/railcall — your pre-login local trial token (token.json, owner-only chmod 600)[0m
+[0;34m  · /root/Desktop — a double-click 'RailCall Studio.command' launcher (only if a Desktop folder exists)[0m
+[0;34m  · your shell rc (.zshrc / .bashrc / .bash_profile) — one PATH line, only if one of those files exists[0m
+[0;34m  · Python user packages — the 'cryptography' package via pip --user, announced below, only if missing[0m
+[0;34mDownloading CLI (raw.githubusercontent.com, CDN fallback) ...[0m
+[0;32m  ✓ railcall_cli.py[0m
+[0;32m  ✓ railcall_companion_daemon.py[0m
+[0;32m  ✓ vault_io.py[0m
+[0;32m  ✓ receipt_signer.py[0m
+[0;32m  ✓ receipt signing available (Ed25519)[0m
+[0;34mDownloading the RailCall Studio (one-time, ~22MB) ...[0m
+[0;32m  ✓ Studio installed — run 'railcall studio' to open it in your browser.[0m
+[0;32mProvisioned a pre-login LOCAL trial of 100 flows — enforced by the CLI on this machine only, never a hosted balance.[0m
+[0;32mIt is replaced by your account balance the moment you run 'railcall login <key>' (free accounts include 100 flows).[0m
+[0;32mAdded /root/.railcall/bin to PATH in /root/.bashrc[0m
+[0;32m✅ Installed.[0m  LOCAL · BYOK · DRY-RUN · NO SENDS — everything runs on 127.0.0.1, nothing fires without your approval.
+[0;32mOpen a new terminal (or run: source /root/.bashrc), then run:[0m
+[0;36m   railcall studio[0m  — open the visual Studio in your browser (127.0.0.1:8799)
+[0;36m   railcall[0m         — the terminal dashboard (key, flows, commands)

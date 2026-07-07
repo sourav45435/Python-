@@ -1,0 +1,7 @@
+metric_id,component,load_value,status
+inv_overdue_m1,eu_invoices,45750.00,critical
+inv_overdue_m2,us_invoices,42450.00,critical
+inv_pending_m3,ca_invoices,1800.00,warning
+pii_exposure_m4,email_column,1.0,critical
+inv_paid_m5,reconciled,5000.00,normal
+compliance_m6,audit_coverage,100.0,normal

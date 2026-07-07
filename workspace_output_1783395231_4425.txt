@@ -1,0 +1,5 @@
+total 12
+drwx------ 2 root root 4096 Jul  7 03:33 .
+drwxr-xr-x 6 root root 4096 Jul  7 03:33 ..
+-rw------- 1 root root   73 Jul  7 03:33 token.json
+{"api_key": "rc_local_trial_100", "tier": "free", "runs_remaining": 100}

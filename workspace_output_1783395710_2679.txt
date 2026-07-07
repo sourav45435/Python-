@@ -1,0 +1,36 @@
+========================================================================
+  RailCall Builders Contest — Full Evaluation Runner
+========================================================================
+
+[1/6] Checking RailCall installation...
+  ✓ RailCall CLI found at /root/.railcall/bin/railcall
+
+[2/6] Creating sample compliance data...
+  ✓ Financial CSV: /workspace/compliance_sample.csv
+  ✓ Metrics CSV:   /workspace/compliance_metrics.csv
+
+[3/6] Running railcall audit on financial CSV...
+  ✓ Audit PASS — PII detected, receipt written
+
+[4/6] Verifying audit receipt offline...
+  ✓ SIGNATURE VALID — receipt verified offline
+
+[5/6] Running railcall build on metrics CSV...
+  ✗ Build failed:   Metering run…
+╭─ RAILCALL · local compile ───────────────────────────────────────────────────╮
+│ source   /workspace/compliance_metrics.csv                                   │
+│                     
+
+[6/6] Generating complete submission document...
+  ✓ Submission written to /workspace/railcall_submission.txt
+  ✓ Receipt saved: /workspace/receipt_audit.json
+  ✓ Receipt saved: /workspace/receipt_build.json
+
+========================================================================
+  Evaluation complete. Files in /workspace/:
+    railcall_submission.txt  — formatted submission
+    receipt_audit.json       — audit receipt (Ed25519-signed)
+    receipt_build.json       — build receipt (Ed25519-signed)
+    compliance_sample.csv    — financial data sample
+    compliance_metrics.csv   — metrics data sample
+========================================================================

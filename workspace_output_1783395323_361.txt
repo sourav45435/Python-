@@ -1,0 +1,11 @@
+╭─ RAILCALL · verify ──────────────────────────────────────────────────────────╮
+│ receipt   railcall_audit_receipt.json   railcall_audit_receipt.v1            │
+│ signer    ed25519  pub cb6241a4f6d7fdb6…                                     │
+│                                                                              │
+│ ✓ SIGNATURE VALID   the receipt body matches the signature, byte-for-byte    │
+│ airlock ✓   0 external sockets recorded during the run                       │
+│                                                                              │
+│ Verified offline — no network call; the public key came from the receipt it… │
+│ so anyone holding this file can re-run the exact same check.                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                   [ ✓ Success ]

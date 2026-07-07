@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""railcall — unified local CLI/TUI over the verified companion daemon.
+
+A thin terminal front-end that REUSES the verified logic in railcall_companion_daemon.py.
+Importing that module only loads its functions (its main() is guarded by __main__), so
+nothing starts on import. This CLI does NOT touch mcp_server.py — that stays a pure stdio
+JSON-RPC MCP server for Claude Desktop / Cursor.
+
+No fake wallets, balances, or tolls. Every number printed here is measured: real CSV
+compile, recursive child-PID socket audits (lsof), local Ollama (loopback), real receipts.
+
+Premium TUI: pure-stdlib box-drawing + ANSI — ZERO third-party deps (no rich), so the
+install stays a 2-file curl|bash and the airlock metering is never touched by rendering.
+
+  railcall                         dashboard: workspace + daemon/model status + commands
+  railcall build [path/to.csv]     local CSV compile + recursive socket audit + receipt
+  railcall interpret "<prompt>"    local NL pass via Ollama, airlock-proven
+  railcall daemon                  start the loopback companion daemon (127.0.0.1:8555)
+  railcall health                  daemon reachability + a socket audit of this process
+  railcall balance                 live run balance from the gateway
+  railcall login <key>             save your rc_live_ key, then verify balance
+  railcall verify [receipt]        re-check the last receipt offline — no network, no trust
+
+Paid runs (a saved rc_live_ key) are booked against the server-side prepaid balance via the
+gateway's /meter after each successful build/interpret; free-trial runs stay fully local.
+"""
+import sys
+import os
+import re
+import json
+import time
+import threading
+import urllib.request
+import uuid
+import hashlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import railcall_companion_daemon as d  # loads functions only; main() is __main__-guarded
+
+TOKEN_PATH = os.path.join(os.path.expanduser("~"), ".config", "railcall", "token.json")
+UPGRADE_URL = "https://railcall.ai/#pricing"
+
+
+def read_token():
+    try:
+        with open(TOKEN_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return None
+
+
+def write_token(token):
+    """Atomic write: temp file + rename so a crash mid-write can't corrupt token.json."""
+    os.makedirs(os.path.dirname(TOKEN_PATH), exist_ok=True)
+    try:
+        os.chmod(os.path.dirname(TOKEN_PATH), 0o700)
+    except OSError:
+        pass
+    tmp = TOKEN_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(token, f, indent=2)
+        f.write("\n")
+    os.chmod(tmp, 0o600)            # final file is never even briefly world-readable
+    os.replace(tmp, TOKEN_PATH)
+    os.chmod(TOKEN_PATH, 0o600)     # belt-and-suspenders: BYOK key file is 0600
+
+
+# ----------------------------------------------------------------- TUI (stdlib only)
+_COL = {
+    "cyan": "\033[38;5;45m", "green": "\033[38;5;84m", "amber": "\033[38;5;215m",
+    "red": "\033[38;5;203m", "slate": "\033[38;5;245m", "purple": "\033[38;5;141m",
+    "dim": "\033[38;5;239m", "bold": "\033[1m", "reset": "\033[0m",
+}
+_TTY = sys.stdout.isatty() or os.environ.get("RAILCALL_FORCE_COLOR") == "1"
+_ANSI = re.compile(r"\033\[[0-9;]*m")
+
+
+def c(s, col):
+    return f"{_COL[col]}{s}{_COL['reset']}" if _TTY else str(s)
+
+
+def vlen(s):
+    """Visible length — ANSI escape codes have zero display width."""
+    return len(_ANSI.sub("", s))
+
+
+def _termwidth(cap=80):
+    try:
+        w = os.get_terminal_size().columns
+    except OSError:
+        w = cap
+    return max(46, min(w, cap))
+
+
+def _fit(s, width):
+    """Truncate a possibly-ANSI string to `width` visible chars, preserving color codes."""
+    if vlen(s) <= width:
+        return s
+    out, vis, i = [], 0, 0
+    while i < len(s) and vis < width - 1:
+        m = _ANSI.match(s, i)
+        if m:
+            out.append(m.group()); i = m.end(); continue
+        out.append(s[i]); vis += 1; i += 1
+    return "".join(out) + "…" + (_COL["reset"] if _TTY else "")
+
+
+def panel(lines, title="", color="cyan", width=None):
+    """Rounded box (╭─╮│╰╯) around already-styled lines; title embedded in the top edge."""
+    w = width or _termwidth()
+    cw = w - 4
+    if title:
+        lbl = f"─ {title} "
+        top = "╭" + lbl + "─" * max(0, w - 2 - vlen(lbl)) + "╮"
+    else:
+        top = "╭" + "─" * (w - 2) + "╮"
+    rows = [c(top, color)]
+    for ln in lines:
+        ln = _fit(ln, cw)
+        rows.append(c("│", color) + " " + ln + " " * max(0, cw - vlen(ln)) + " " + c("│", color))
+    rows.append(c("╰" + "─" * (w - 2) + "╯", color))
+    return "\n".join(rows)
+
+
+def footer(ok=True, runs=None, label=None):
+    """Right-aligned status bar:  [ ✓ Success │ Runs Remaining: N ]"""
+    w = _termwidth()
+    mark = c("✓", "green") if ok else c("✗", "red")
+    state = c(label or ("Success" if ok else "Failed"), "green" if ok else "red")
+    tail = ""
+    if runs is not None:
+        rc = "green" if (isinstance(runs, int) and runs > 10) else ("red" if runs == 0 else "amber")
+        tail = c(" │ ", "dim") + c(f"Runs Remaining: {runs}", rc)
+    content = c("[ ", "dim") + mark + " " + state + tail + c(" ]", "dim")
+    return " " * max(0, w - vlen(content)) + content
+
+
+def meter_depleted_box():
+    lines = [
+        c("⚠  METER DEPLETED", "red") + c("   ·   0 runs remaining", "slate"),
+        "",
+        c("Your free runs are used up. Top up to keep metering:", "slate"),
+        c("  → " + UPGRADE_URL, "cyan"),
+        c("  or restore an existing key:  railcall login <rc_live_…>", "dim"),
+    ]
+    return panel(lines, title="BILLING", color="red")
+
+
+class Spinner:
+    """Braille spinner during network/compute. Animates only on a real TTY; otherwise
+    prints one static line. Pure threading — opens no sockets, so the airlock is untouched."""
+    FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+    def __init__(self, label):
+        self.label = label
+        self._stop = threading.Event()
+        self._t = None
+
+    def __enter__(self):
+        if _TTY and sys.stdout.isatty():
+            self._t = threading.Thread(target=self._run, daemon=True)
+            self._t.start()
+        else:
+            sys.stdout.write("  " + self.label + "\n")
+            sys.stdout.flush()
+        return self
+
+    def _run(self):
+        i = 0
+        while not self._stop.is_set():
+            fr = self.FRAMES[i % len(self.FRAMES)]
+            sys.stdout.write("\r  " + _COL["cyan"] + fr + _COL["reset"] + " " + self.label + "   ")
+            sys.stdout.flush()
+            i += 1
+            time.sleep(0.08)
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        if self._t:
+            self._t.join(timeout=0.3)
+        if _TTY and sys.stdout.isatty():
+            sys.stdout.write("\r" + " " * (vlen(self.label) + 8) + "\r")
+            sys.stdout.flush()
+
+
+def _probe(url, timeout=1.5):
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            return r.getcode() == 200
+    except Exception:
+        return False
+
+
+def daemon_online():
+    return _probe(f"http://{d.HOST}:{d.PORT}/health")
+
+
+def ollama_online():
+    return _probe(d.OLLAMA_URL.rsplit("/api/", 1)[0] + "/api/tags")
+

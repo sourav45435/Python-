@@ -1,0 +1,8 @@
+name,email,amount,status,invoice_date
+Ada Lovelace,ada@example.com,1500.00,overdue,2025-05-01
+Grace Hopper,grace@example.com,750.00,paid,2025-06-15
+Alan Turing,alan@example.com,3200.00,overdue,2025-04-20
+Margaret Hamilton,margaret@example.com,450.00,pending,2025-06-28
+Claude Shannon,claude@example.com,1800.00,overdue,2025-03-15
+Barbara Liskov,barbara@example.com,600.00,paid,2025-06-01
+Edsger Dijkstra,edsger@example.com,2100.00,pending,2025-06-25

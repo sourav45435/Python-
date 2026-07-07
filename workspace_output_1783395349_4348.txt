@@ -1,0 +1,184 @@
+{
+  "schema": "railcall_workflow_receipt.v1",
+  "workflow_id": "accounts_receivable_collections",
+  "title": "Collect Unpaid Invoices",
+  "built_at": "2026-06-20T12:22:45Z",
+  "trigger": "new invoice from completed job",
+  "nodes": [
+    {
+      "label": "Load and age invoices",
+      "piece": "combo:csv_import_grid"
+    },
+    {
+      "label": "Queue invoices for follow-up",
+      "piece": "combo:data_grid"
+    },
+    {
+      "label": "Follow up with customers by phone and email",
+      "piece": "combo:styled_button"
+    },
+    {
+      "label": "Log follow-up actions",
+      "piece": "combo:markdown_render"
+    },
+    {
+      "label": "Send collections letter if still unpaid",
+      "piece": "combo:html_scrape_to_markdown"
+    },
+    {
+      "label": "Reconcile payment or move to bad debt",
+      "piece": "combo:resilient_batch"
+    }
+  ],
+  "outputs": [
+    "reconciled payments",
+    "bad debt invoices"
+  ],
+  "result": "PASS",
+  "audited_pieces": [
+    {
+      "name": "combo:csv_import_grid",
+      "kind": "combo",
+      "members": [
+        "csv-parse",
+        "@tanstack/react-table"
+      ],
+      "member_licenses": [
+        "MIT"
+      ],
+      "license": "MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Load and age invoices"
+    },
+    {
+      "name": "combo:data_grid",
+      "kind": "combo",
+      "members": [
+        "@tanstack/react-table",
+        "tailwind-merge",
+        "class-variance-authority"
+      ],
+      "member_licenses": [
+        "Apache-2.0",
+        "MIT"
+      ],
+      "license": "Apache-2.0+MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Queue invoices for follow-up"
+    },
+    {
+      "name": "combo:styled_button",
+      "kind": "combo",
+      "members": [
+        "class-variance-authority",
+        "tailwind-merge",
+        "clsx"
+      ],
+      "member_licenses": [
+        "Apache-2.0",
+        "MIT"
+      ],
+      "license": "Apache-2.0+MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Follow up with customers by phone and email"
+    },
+    {
+      "name": "combo:markdown_render",
+      "kind": "combo",
+      "members": [
+        "marked"
+      ],
+      "member_licenses": [
+        "MIT"
+      ],
+      "license": "MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Log follow-up actions"
+    },
+    {
+      "name": "combo:html_scrape_to_markdown",
+      "kind": "combo",
+      "members": [
+        "cheerio",
+        "marked"
+      ],
+      "member_licenses": [
+        "MIT"
+      ],
+      "license": "MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Send collections letter if still unpaid"
+    },
+    {
+      "name": "combo:resilient_batch",
+      "kind": "combo",
+      "members": [
+        "p-map",
+        "p-retry"
+      ],
+      "member_licenses": [
+        "MIT"
+      ],
+      "license": "MIT",
+      "smoke": "PASS",
+      "audited": true,
+      "step": "Reconcile payment or move to bad debt"
+    }
+  ],
+  "unaudited_steps": [],
+  "license_clean": true,
+  "external_sockets": 0,
+  "network": {
+    "sockets_opened_during_execution": 0
+  },
+  "integrity_root": "sha256:fa31c420151d54e08c9fa9f64b12605b66db031eef309942044c6703cfd32760",
+  "artifact": "accounts_receivable_collections.html",
+  "spec": {
+    "name": "accounts_receivable_collections",
+    "title": "Collect Unpaid Invoices",
+    "trigger": "new invoice from completed job",
+    "steps": [
+      {
+        "label": "Load and age invoices",
+        "piece": "combo:csv_import_grid",
+        "unaudited": false
+      },
+      {
+        "label": "Queue invoices for follow-up",
+        "piece": "combo:data_grid",
+        "unaudited": false
+      },
+      {
+        "label": "Follow up with customers by phone and email",
+        "piece": "combo:styled_button",
+        "unaudited": false
+      },
+      {
+        "label": "Log follow-up actions",
+        "piece": "combo:markdown_render",
+        "unaudited": false
+      },
+      {
+        "label": "Send collections letter if still unpaid",
+        "piece": "combo:html_scrape_to_markdown",
+        "unaudited": false
+      },
+      {
+        "label": "Reconcile payment or move to bad debt",
+        "piece": "combo:resilient_batch",
+        "unaudited": false
+      }
+    ],
+    "outputs": [
+      "reconciled payments",
+      "bad debt invoices"
+    ]
+  },
+  "honest_status": "SPEC_VISUAL_RECEIPT",
+  "honest_note": "Verified workflow spec + visual + receipt, assembled from audited pieces. NOT a running deployed app \u2014 wiring the packages into a live app is the next layer."
+}

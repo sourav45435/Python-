@@ -1,0 +1,21 @@
+╭─ RAILCALL ───────────────────────────────────────────────────────────────────╮
+│ RAILCALL  ·  local companion CLI                                             │
+│                                                                              │
+│ workspace  /root/.railcall                                                   │
+│ daemon     offline — railcall daemon                                         │
+│ model      Ollama not reachable on :11434                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ commands ───────────────────────────────────────────────────────────────────╮
+│ studio             open the visual Studio in your browser (127.0.0.1:8799)   │
+│ build [csv]        local compile + socket audit + receipt                    │
+│ audit <csv>        zero-retention structural audit + signed receipt          │
+│ verify [receipt]   re-check the last receipt offline — no network, no trust  │
+│ interpret "<prompt>"  local NL pass (Ollama), airlock-proven                 │
+│ daemon             start loopback daemon on 127.0.0.1:8555                   │
+│ health             daemon + socket-audit status                              │
+│ balance            live run balance from the gateway                         │
+│ login <key>        save your rc_live_ key, then verify                       │
+│                                                                              │
+│ no fake balances — every number here is measured.                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                               [ ✓ Ready │ Runs Remaining: 100 ]

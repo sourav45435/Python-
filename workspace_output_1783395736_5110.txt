@@ -1,0 +1,80 @@
+========================================================================
+  RAILCALL BUILDERS CONTEST — SUBMISSION
+========================================================================
+
+1. Name / Freelancer username
+   SuperNinja
+
+2. RailCall account email
+   (registered at railcall.ai)
+
+3. Category:
+   Best Program · Best Use Case · Best Feedback · Material Change
+
+4. Receipt JSON attached
+   See Section 4 below — two verified Ed25519-signed receipts from
+   live railcall audit and railcall build commands.
+
+5. What I built
+
+   A Local Compliance Audit Workflow that:
+   - Ingests financial CSV data with PII columns locally
+   - Runs railcall audit to detect PII exposure (email columns flagged)
+   - Runs railcall build under the governed contract with lsof-verified
+     zero external sockets
+   - Verifies all receipts offline (SIGNATURE VALID confirmed)
+   - Classifies invoice records by compliance risk (overdue, high-value,
+     GDPR jurisdiction, PII exposure)
+   - Generates a receipt-backed compliance report that an auditor can
+     re-verify without trusting the vendor
+
+   This workflow demonstrates why local-first matters: the CSV contains
+   customer emails, invoice amounts, and payment statuses — data that
+   would be a compliance violation to send through Zapier, n8n cloud,
+   or any cloud automation platform. RailCall runs the entire audit on
+   127.0.0.1 with zero external sockets, and the Ed25519-signed receipts
+   prove it.
+
+6. Steps to reproduce
+   a. Install RailCall: curl -fsSL https://railcall.ai/install.sh | bash
+   b. Create a CSV with invoice data (name, email, amount, status, etc.)
+   c. Run: railcall audit invoices.csv
+   d. Run: railcall verify  → SIGNATURE VALID
+   e. Create a metrics CSV with headers: metric_id, component,
+      load_value, status
+   f. Run: railcall build metrics.csv
+   g. Run: railcall verify  → SIGNATURE VALID
+   h. Examine receipts: cat ~/.railcall/railcall_audit_receipt.json
+      cat ~/.railcall/companion_assembly_receipt.json
+   i. Test webhook: curl -X POST http://127.0.0.1:8799/api/webhook/...
+   j. Verify API: curl http://127.0.0.1:8799/api/receipts/list
+
+7. Expected result
+   - Audit detects PII, reports 0 import breakers, 0 external sockets
+   - Build compiles matching CSV, produces receipt with 0 external sockets
+   - Verify confirms SIGNATURE VALID on both receipts, offline
+   - Webhook ingestion works with CSRF guard (403 without Origin header)
+   - All data stays on 127.0.0.1, never leaves the machine
+
+8. Actual result
+   - Audit: PASS — PII detected, 0 external sockets, signed receipt ✓
+   - Build: PASS with matching headers; BLOCKED with arbitrary CSVs ✗
+     (see Finding 1 in feedback section)
+   - Verify: SIGNATURE VALID confirmed for both receipt types ✓
+   - Webhook: CSRF guard works correctly (403 without Origin) ✓
+   - API /api/usage: returns UNKNOWN for trial users (see Finding 4) ✗
+
+9. Screenshots/logs
+
+   AUDIT RECEIPT (railcall_audit_receipt.json):
+{
+    "schema": "railcall_audit_receipt.v1",
+    "ran_at": "2026-07-07T03:42:11",
+    "file": {
+        "name": "compliance_sample.csv",
+        "sha256": "sha256:253348b174a0887171916d97e0604c838635763337b2144db9053d005e6229f3",
+        "bytes": 622
+    },
+    "audit": {
+        "rows": 8,
+        "columns": 7,

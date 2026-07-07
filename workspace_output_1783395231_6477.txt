@@ -1,0 +1,36 @@
+{
+  "schema": "railcall_audit_receipt.v1",
+  "ran_at": "2026-07-07T03:33:46",
+  "file": {
+    "name": "invoices.csv",
+    "sha256": "sha256:ec7a47168ddebcc1afe6d6ce26ca25959c5fe4296fe8a37d7b76243c555ca597",
+    "bytes": 450
+  },
+  "audit": {
+    "rows": 7,
+    "columns": 5,
+    "import_breakers": 0,
+    "pii_columns": 1,
+    "findings": [
+      {
+        "severity": "pii",
+        "detail": "PII: \"email\" contains email addresses"
+      }
+    ]
+  },
+  "network_audit": {
+    "lsof_available": true,
+    "method": "/usr/bin/lsof -nP -a -p <pid> -iTCP -iUDP over pid+children (/usr/bin/pgrep -P tree) \u2014 absolute paths, PATH-hijack-resistant",
+    "audited_pids": [
+      1113
+    ],
+    "external_sockets_open": 0,
+    "loopback_sockets_open": 0,
+    "external_endpoints_sample": [],
+    "loopback_sockets_sample": []
+  },
+  "result": "audited",
+  "signer_alg": "ed25519",
+  "public_key_hex": "cb6241a4f6d7fdb69d67f5044060ccf2a62caa56c3fe724b917184098df962cd",
+  "signature_hex": "0d29e7d327a53f288b9c2aee39aad0f74896f8986ca717874a7b0251ab6b61f0b17caaa7332d2d60fac13ec3d235445dd345304469a2b8c5f4442c7429e34b00"
+}
